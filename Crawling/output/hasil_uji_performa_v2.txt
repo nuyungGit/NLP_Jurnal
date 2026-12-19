@@ -1,0 +1,78 @@
+===============================================================================================
+LAPORAN UJI PERFORMA & AUDIT MUTU SISTEM v2.0 (READ-ONLY VERIFICATION)
+Waktu Eksekusi: 2026-12-15 13:48:56
+===============================================================================================
+
+[1] EVALUASI AUTHOR NORMALIZER (30 KORPUS + 5 KASUS TEPI)
+  - Precision : 1.0000 | Recall : 1.0000 | F1-Score : 1.0000 | Accuracy : 100.00% (30/30)
+  - [PASS] 1a. Gelar vokasi terapan (S.Tr.Keb.): 'Bdn. Siti Aminah, S.Tr.Keb.' -> 'Siti Aminah' (Target: 'Siti Aminah')
+  - [PASS] 1b. Superskrip Unicode: 'Ganies Riza Aristya¹' -> 'Ganies Riza Aristya' (Target: 'Ganies Riza Aristya')
+  - [PASS] 1c. Awalan NIM mahasiswa: 'NIM.: 20101040030 Farah Bilqis Kansa' -> 'Farah Bilqis Kansa' (Target: 'Farah Bilqis Kansa')
+  - [PASS] 1d. Tanda hubung berspasi: 'Widia - Setiawan' -> 'Widia Setiawan' (Target: 'Widia Setiawan')
+  - [PASS] 1e. Nama bermarga hubung rapat (utuh): 'Kartika Widayati Taroeno-Hariadi' -> 'Kartika Widayati Taroeno-Hariadi' (Target: 'Kartika Widayati Taroeno-Hariadi')
+
+[2] EVALUASI DATA CLEANER & METADATA NORMALIZER
+  - [PASS] 2a. html.unescape() & hapus \xa0 pada title: 'Sistem Informasi—Akademik Kampus & Data' (Target: 'Sistem Informasi—Akademik Kampus & Data')
+  - [PASS] 2b. html.unescape() & hapus \xa0 pada abstract: 'analisis—performa sistem informasi.' (Target: 'analisis—performa sistem informasi.')
+  - [PASS] 2c. clean_abstract_text bebas \xa0: 'Uji—teks bersih' (Target: 'Uji—teks bersih')
+  - [PASS] 2d-1. physical_description ('63', '63'): 'hlm. 63' (Target: 'hlm. 63')
+  - [PASS] 2d-2. physical_description ('63-63', None): 'hlm. 63' (Target: 'hlm. 63')
+  - [PASS] 2d-3. physical_description ('05007-05007', None): 'hlm. 05007' (Target: 'hlm. 05007')
+  - [PASS] 2d-4. physical_description ('146', '154'): 'hlm. 146-154' (Target: 'hlm. 146-154')
+  - [PASS] 2e-1. journal_focus Informatika: 'Teknik Informatika' (Target: 'Teknik Informatika')
+  - [PASS] 2e-2. journal_focus Agama: 'Agama' (Target: 'Agama')
+  - [PASS] 2e-3. journal_focus Ekonomi: 'Ekonomi dan Bisnis' (Target: 'Ekonomi dan Bisnis')
+  - [PASS] 2e-4. language 'id' -> 'Indonesia': 'Indonesia' (Target: 'Indonesia')
+  - [PASS] 2e-5. language 'en' -> 'Inggris': 'Inggris' (Target: 'Inggris')
+  - [PASS] 2f. MetadataNormalizer -> physical_description: 'hlm. 63' (Target: 'hlm. 63')
+  - [PASS] 2g. MetadataNormalizer -> language: 'Indonesia' (Target: 'Indonesia')
+  - [PASS] 2h. MetadataNormalizer -> journal_focus: 'Teknik Informatika' (Target: 'Teknik Informatika')
+
+[3] EVALUASI SEMANTIC DEDUPLICATOR (2 LAPIS)
+  - Akurasi: 100.00% (4/4) | False Positives: 0
+  - [PASS] Lapis 1 (DOI normalisasi) -> Duplikat Terdeteksi=True (Target=True)
+  - [PASS] Lapis 2 (Fuzzy judul >= 88%, tanpa DOI) -> Duplikat Terdeteksi=True (Target=True)
+  - [PASS] Kontrol Negatif (Topik berbeda) -> Duplikat Terdeteksi=False (Target=False)
+  - [PASS] Kontrol Negatif (Tanpa DOI, judul berbeda) -> Duplikat Terdeteksi=False (Target=False)
+
+[4] UJI END-TO-END PIPELINE & PROFILING (UIM | 2020-2026)
+  - Data Mentah Diserap       : 383 rekod (OpenAlex: 300, Crossref: 83)
+  - Lolos Cleaner & Thn 2020+ : 358 rekod
+  - Duplikat Dieliminasi      : 19 rekod (Lapis 1 DOI: 18, Lapis 2 Fuzzy >=88%: 1)
+  - Data Unik Final Diekspor  : 339 rekod
+  - Distribusi document_type  : {"jurnal": 310, "prosiding": 29}
+  - Cakupan Field Katalogisasi: {"journal_focus": 276, "publisher": 316, "language": 287, "physical_description": 288}
+  - Waktu per Fase (detik)    : Extract=38.7901s | Transform=1.5888s | Load=0.0902s | Total=40.4692s
+  - Kecepatan Transformasi    : 4.438 ms/dokumen
+  - Puncak Memori RAM (Heap)  : 34.65 MB
+  - Validasi Skema 18 Atribut : 100.0% (339/339) | Rekod ber-'status': 0
+
+[5] UJI ENDPOINT DASHBOARD FASTAPI (TestClient, 10 ITERASI)
+  - GET /              : Status 200 (True) | Mean=18.32 ms | P95=22.7 ms (Min=13.4 ms, Max=23.39 ms)
+  - GET /download-json : Status 200 (True) | Mean=17.36 ms | P95=21.88 ms | Size=156.84 KB
+
+===============================================================================================
+RINGKASAN TABEL INDIKATOR KPI
+===============================================================================================
+Indikator KPI                                  | Target               | Hasil Aktual                         | Status
+-------------------------------------------------------------------------------------------------------------------
+1. Akurasi F1-Score Author NER (30 sampel)     | >= 0.90              | 1.0000 (30/30)                       | PASS
+1b. Edge Case: Gelar Vokasi S.Tr.Keb.          | Bersih tanpa gelar   | Siti Aminah                          | PASS
+1c. Edge Case: Superskrip Unicode              | Ganies Riza Aristya  | Ganies Riza Aristya                  | PASS
+1d. Edge Case: Awalan NIM Mahasiswa            | Farah Bilqis Kansa   | Farah Bilqis Kansa                   | PASS
+1e. Edge Case: Tanda Hubung Berspasi           | Widia Setiawan       | Widia Setiawan                       | PASS
+1f. Edge Case: Nama Bermarga Hubung Rapat      | Kartika Widayati Taroeno-Hariadi | Kartika Widayati Taroeno-Hariadi     | PASS
+2. DataCleaner & MetadataNormalizer Checks     | 15/15 PASS           | 15/15 PASS                           | PASS
+3. Akurasi SemanticDeduplicator (0 FP)         | 100% & 0 FP          | 100.0% (FP=0)                        | PASS
+4a. E2E Pipeline (UIM 2020-2026) Data Bersih   | > 0 dokumen          | 339 unik (dari 383 mentah)           | PASS
+4b. Kepatuhan Skema Pydantic v2 (18 Atribut)   | 100.0%               | 100.0% (339/339)                     | PASS
+4c. Isolasi Atribut Legacy 'status'            | 0 rekod              | 0 rekod                              | PASS
+4d. Kecepatan Transformasi & Peak RAM          | < 50 ms/dok & < 100 MB | 4.438 ms/dok | 34.65 MB              | PASS
+5a. Dashboard GET / (10 iterasi HTTP 200)      | HTTP 200             | Mean=18.32ms | P95=22.7ms            | PASS
+5b. Dashboard GET /download-json (10x 200)     | HTTP 200             | Mean=17.36ms | P95=21.88ms           | PASS
+===============================================================================================
+
+DAFTAR KASUS GAGAL (0 KASUS):
+  - Tidak ada kasus yang gagal.
+
+===============================================================================================

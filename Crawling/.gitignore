@@ -1,0 +1,65 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+.venv/
+ENV/
+env/
+
+# Environment variables & sensitive logs
+.env
+!.env.example
+*.log
+
+# Storage & Temporary Files
+storage/raw/*
+!storage/raw/.gitkeep
+storage/logs/*
+!storage/logs/.gitkeep
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE & Editor settings
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Windows system files
+Thumbs.db
+desktop.ini
+
+# Folder referensi & naskah akademik lokal (tambahkan nama folder lain di bawah ini jika diperlukan)
+naskah_akademik/
+ref_craw/
+# [Tambahkan folder referensi/naskah tambahan di bawah baris ini]
+

@@ -1,0 +1,15 @@
+# Python & Virtual Environment
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Konfigurasi & Log
+.env
+*.log
+
+# Sistem Windows
+Thumbs.db
+desktop.ini

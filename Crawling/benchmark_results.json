@@ -1,0 +1,239 @@
+{
+  "ner_evaluation": {
+    "total_test_samples": 20,
+    "exact_matches": 20,
+    "accuracy": 1.0,
+    "f1_score": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "details": [
+      {
+        "raw": "Prof. Dr. Ir. H. Ahmad Fauzi, M.Kom., Ph.D.",
+        "expected": "Ahmad Fauzi",
+        "predicted": "Ahmad Fauzi",
+        "is_correct": true,
+        "detected_titles": [
+          "M.Kom.",
+          "Ph.D",
+          "Prof.",
+          "Dr.",
+          "Ir.",
+          "H."
+        ]
+      },
+      {
+        "raw": "Dr. Hj. Siti Nurhaliza, M.Pd., M.Ed.",
+        "expected": "Siti Nurhaliza",
+        "predicted": "Siti Nurhaliza",
+        "is_correct": true,
+        "detected_titles": [
+          "M.Pd.",
+          "M.Ed",
+          "Dr.",
+          "Hj."
+        ]
+      },
+      {
+        "raw": "K.H. Mustofa Bisri, Lc., M.A.",
+        "expected": "Mustofa Bisri",
+        "predicted": "Mustofa Bisri",
+        "is_correct": true,
+        "detected_titles": [
+          "Lc.",
+          "M.A",
+          "K.H."
+        ]
+      },
+      {
+        "raw": "Ir. Budi Susilo, S.T., M.T.",
+        "expected": "Budi Susilo",
+        "predicted": "Budi Susilo",
+        "is_correct": true,
+        "detected_titles": [
+          "S.T.",
+          "M.T",
+          "Ir."
+        ]
+      },
+      {
+        "raw": "Prof. Dr. dr. Faisal Rahmat, Sp.A(K).",
+        "expected": "Faisal Rahmat",
+        "predicted": "Faisal Rahmat",
+        "is_correct": true,
+        "detected_titles": [
+          "Sp.A",
+          "Prof.",
+          "Dr.",
+          "dr."
+        ]
+      },
+      {
+        "raw": "Drs. Muhammad Ali, M.Si.",
+        "expected": "Muhammad Ali",
+        "predicted": "Muhammad Ali",
+        "is_correct": true,
+        "detected_titles": [
+          "M.Si",
+          "Drs."
+        ]
+      },
+      {
+        "raw": "Dra. Sri Wahyuni, M.M.",
+        "expected": "Sri Wahyuni",
+        "predicted": "Sri Wahyuni",
+        "is_correct": true,
+        "detected_titles": [
+          "M.M",
+          "Dra."
+        ]
+      },
+      {
+        "raw": "Ust. Hendra Gunawan, S.Ag., M.Ag.",
+        "expected": "Hendra Gunawan",
+        "predicted": "Hendra Gunawan",
+        "is_correct": true,
+        "detected_titles": [
+          "S.Ag.",
+          "M.Ag",
+          "Ust."
+        ]
+      },
+      {
+        "raw": "Raden Mas Joko Sutrisno, S.H., M.H.",
+        "expected": "Joko Sutrisno",
+        "predicted": "Joko Sutrisno",
+        "is_correct": true,
+        "detected_titles": [
+          "S.H.",
+          "M.H",
+          "Raden",
+          "Mas"
+        ]
+      },
+      {
+        "raw": "Andi Wijaya, S.Kom., M.Cs.",
+        "expected": "Andi Wijaya",
+        "predicted": "Andi Wijaya",
+        "is_correct": true,
+        "detected_titles": [
+          "S.Kom.",
+          "M.Cs"
+        ]
+      },
+      {
+        "raw": "Dr. Eng. Ilham Habibie, M.Sc.",
+        "expected": "Ilham Habibie",
+        "predicted": "Ilham Habibie",
+        "is_correct": true,
+        "detected_titles": [
+          "M.Sc",
+          "Dr.",
+          "Eng."
+        ]
+      },
+      {
+        "raw": "H. Taufiqurrahman, S.E., M.E.",
+        "expected": "Taufiqurrahman",
+        "predicted": "Taufiqurrahman",
+        "is_correct": true,
+        "detected_titles": [
+          "S.E.",
+          "M.E",
+          "H."
+        ]
+      },
+      {
+        "raw": "Kyai Syamsul Arifin, M.Pd.I.",
+        "expected": "Syamsul Arifin",
+        "predicted": "Syamsul Arifin",
+        "is_correct": true,
+        "detected_titles": [
+          "M.Pd.I",
+          "Kyai"
+        ]
+      },
+      {
+        "raw": "Prof. Arief Anshori, Ph.D.",
+        "expected": "Arief Anshori",
+        "predicted": "Arief Anshori",
+        "is_correct": true,
+        "detected_titles": [
+          "Ph.D",
+          "Prof."
+        ]
+      },
+      {
+        "raw": "drg. Ratna Sari, M.Kes.",
+        "expected": "Ratna Sari",
+        "predicted": "Ratna Sari",
+        "is_correct": true,
+        "detected_titles": [
+          "M.Kes",
+          "drg."
+        ]
+      },
+      {
+        "raw": "Moh. Da\u2019i Bachiar (Universitas Islam Madura)",
+        "expected": "Moh. Da\u2019i Bachiar",
+        "predicted": "Moh. Da\u2019i Bachiar",
+        "is_correct": true,
+        "detected_titles": []
+      },
+      {
+        "raw": "Achmad Mulyadi, S.Sos., M.Sos.",
+        "expected": "Achmad Mulyadi",
+        "predicted": "Achmad Mulyadi",
+        "is_correct": true,
+        "detected_titles": [
+          "S.Sos.",
+          "M.Sos"
+        ]
+      },
+      {
+        "raw": "Ns. Yuliana Safitri, S.Kep., M.Kep.",
+        "expected": "Yuliana Safitri",
+        "predicted": "Yuliana Safitri",
+        "is_correct": true,
+        "detected_titles": [
+          "S.Kep.",
+          "M.Kep",
+          "Ns."
+        ]
+      },
+      {
+        "raw": "Apt. Rahmat Hidayat, S.Farm., M.Farm.",
+        "expected": "Rahmat Hidayat",
+        "predicted": "Rahmat Hidayat",
+        "is_correct": true,
+        "detected_titles": [
+          "S.Farm.",
+          "M.Farm",
+          "Apt."
+        ]
+      },
+      {
+        "raw": "Prof. Dr. Ir. KH. Salahuddin Wahid",
+        "expected": "Salahuddin Wahid",
+        "predicted": "Salahuddin Wahid",
+        "is_correct": true,
+        "detected_titles": [
+          "Prof.",
+          "Dr.",
+          "Ir.",
+          "KH."
+        ]
+      }
+    ]
+  },
+  "deduplication_evaluation": {
+    "total_pairs_tested": 3,
+    "correctly_identified": 3,
+    "dedup_accuracy": 1.0
+  },
+  "performance_latency": {
+    "iterations": 200,
+    "total_time_seconds": 1.5939,
+    "avg_latency_ms_per_record": 7.969,
+    "throughput_records_per_second": 125.5
+  }
+}
