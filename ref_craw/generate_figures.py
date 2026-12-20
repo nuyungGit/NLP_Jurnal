@@ -168,27 +168,76 @@ def draw_arrow(
     ax.add_patch(arr)
 
 
-def generate_fig1_crisp_mlq() -> Path:
-    """Gambar 1: Diagram alur 6 fase CRISP-ML(Q) dengan siklus Rule Refinement."""
-    fig, ax = plt.subplots(figsize=(12.4, 5.2), dpi=300)
-    ax.set_xlim(-0.1, 14.7)
-    ax.set_ylim(0.0, 5.45)
-    ax.axis("off")
+def finalize_symmetric_diagram(
+    fig: plt.Figure,
+    ax: plt.Axes,
+    title_text: str,
+    title_fontsize: float = 11.4,
+    title_gap_frac: float = 0.08,
+    pad_frac_x: float = 0.035,
+    pad_frac_y: float = 0.045,
+) -> None:
+    """
+    Menghitung batas koordinat aktual seluruh patch, garis/panah, dan teks pada diagram,
+    memusatkan judul secara simetris di atas komposisi keseluruhan, lalu menetapkan
+    xlim dan ylim secara simetris agar diagram benar-benar berada di tengah kanvas PNG.
+    """
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    inv = ax.transData.inverted()
+
+    def measure_bounds() -> tuple[float, float, float, float]:
+        xs0, xs1, ys0, ys1 = [], [], [], []
+        for artist in [*ax.patches, *ax.texts, *ax.lines]:
+            if not artist.get_visible():
+                continue
+            bbox = artist.get_window_extent(renderer=renderer)
+            if bbox.width == 0 and bbox.height == 0:
+                continue
+            pts = inv.transform([[bbox.x0, bbox.y0], [bbox.x1, bbox.y1]])
+            xs0.append(min(pts[0, 0], pts[1, 0]))
+            xs1.append(max(pts[0, 0], pts[1, 0]))
+            ys0.append(min(pts[0, 1], pts[1, 1]))
+            ys1.append(max(pts[0, 1], pts[1, 1]))
+        return min(xs0), max(xs1), min(ys0), max(ys1)
+
+    xmin, xmax, ymin, ymax = measure_bounds()
+    cx = (xmin + xmax) / 2.0
+    span_y = ymax - ymin
+    title_y = ymax + max(0.32, span_y * title_gap_frac)
 
     ax.text(
-        6.1,
-        5.12,
-        "Adaptasi Enam Fase CRISP-ML(Q) pada Pipeline ETL–Rule-Based NLP",
+        cx,
+        title_y,
+        title_text,
         ha="center",
-        va="center",
-        fontsize=11.5,
+        va="bottom",
+        fontsize=title_fontsize,
         fontweight="bold",
         color=DARK_SLATE,
+        zorder=6,
     )
 
-    bw, bh = 3.65, 1.40
-    xs = [0.20, 4.35, 8.50]
-    y_top = 3.05
+    fig.canvas.draw()
+    xmin2, xmax2, ymin2, ymax2 = measure_bounds()
+    cx2 = (xmin2 + xmax2) / 2.0
+    cy2 = (ymin2 + ymax2) / 2.0
+    half_w = (xmax2 - xmin2) / 2.0 * (1.0 + 2.0 * pad_frac_x) + 0.18
+    half_h = (ymax2 - ymin2) / 2.0 * (1.0 + 2.0 * pad_frac_y) + 0.14
+    ax.set_xlim(cx2 - half_w, cx2 + half_w)
+    ax.set_ylim(cy2 - half_h, cy2 + half_h)
+
+
+def generate_fig1_crisp_mlq() -> Path:
+    """Gambar 1: Diagram alur 6 fase CRISP-ML(Q) dengan siklus Rule Refinement."""
+    fig, ax = plt.subplots(figsize=(12.8, 5.4), dpi=300)
+    ax.set_xlim(-1.0, 18.0)
+    ax.set_ylim(-0.5, 6.4)
+    ax.axis("off")
+
+    bw, bh = 4.15, 1.48
+    xs = [0.20, 4.85, 9.50]
+    y_top = 3.10
     y_bot = 0.50
 
     # Baris atas (Kiri -> Kanan): Fase 1 -> 2 -> 3
@@ -196,19 +245,19 @@ def generate_fig1_crisp_mlq() -> Path:
         ax, xs[0], y_top, bw, bh,
         "1. Business & Data Understanding",
         "Observasi kurasi UIM, pemetaan derau\nOpenAlex/Crossref, & target 14 KPI",
-        fc=SOFT_BLUE, ec=NAVY, title_color=NAVY, title_size=8.4, sub_size=7.4,
+        fc=SOFT_BLUE, ec=NAVY, title_color=NAVY, title_size=8.0, sub_size=7.1,
     )
     draw_box(
         ax, xs[1], y_top, bw, bh,
         "2. Data Engineering",
         "Konektor httpx/asyncio (5,0 req/s),\nstaging JSONL, & modul DataCleaner",
-        fc=PALE_SKY, ec=SKY, title_color=NAVY, title_size=8.4, sub_size=7.4,
+        fc=PALE_SKY, ec=SKY, title_color=NAVY, title_size=8.0, sub_size=7.1,
     )
     draw_box(
         ax, xs[2], y_top, bw, bh,
         "3. Rule-Based NLP Modeling",
         "AuthorNormalizer (Permendikbud 50/2024\n& spaCy), MetadataNormalizer, Dedup",
-        fc=PALE_SKY, ec=SKY, title_color=NAVY, title_size=8.4, sub_size=7.3,
+        fc=PALE_SKY, ec=SKY, title_color=NAVY, title_size=8.0, sub_size=7.0,
     )
 
     # Baris bawah (Kanan -> Kiri): Fase 4 -> 5 -> 6
@@ -216,19 +265,19 @@ def generate_fig1_crisp_mlq() -> Path:
         ax, xs[2], y_bot, bw, bh,
         "4. Quality Assurance & Evaluation",
         "60 unit test, audit 30+5 NER, 15 cek,\nE2E UIM, FastAPI, & uji 4 kampus",
-        fc=PALE_AMBER, ec=AMBER, title_color="#92400E", title_size=8.4, sub_size=7.4,
+        fc=PALE_AMBER, ec=AMBER, title_color="#92400E", title_size=8.0, sub_size=7.1,
     )
     draw_box(
         ax, xs[1], y_bot, bw, bh,
         "5. Deployment",
         "Integrasi orkestrator pipeline.py &\ndasbor lokal FastAPI/Uvicorn",
-        fc=PALE_TEAL, ec=TEAL, title_color="#115E59", title_size=8.4, sub_size=7.4,
+        fc=PALE_TEAL, ec=TEAL, title_color="#115E59", title_size=8.0, sub_size=7.1,
     )
     draw_box(
         ax, xs[0], y_bot, bw, bh,
         "6. Monitoring & Maintenance",
         "Pembaruan kamus leksikal, kode ISO,\n& pola regex tanpa retraining GPU",
-        fc=BG_CARD, ec=SLATE, title_color=DARK_SLATE, title_size=8.4, sub_size=7.4,
+        fc=BG_CARD, ec=SLATE, title_color=DARK_SLATE, title_size=8.0, sub_size=7.1,
     )
 
     # Panah antar-fase utama
@@ -250,73 +299,69 @@ def generate_fig1_crisp_mlq() -> Path:
         mutation_scale=14,
     )
     ax.text(
-        xs[2] + bw + 0.90,
+        xs[2] + bw + 0.95,
         (y_top + y_bot + bh) / 2.0,
         "Siklus Rule Refinement\n(Patch Gelar Vokasi\nS.Tr.* / M.Tr.*,\nZero-Retraining)",
         ha="left",
         va="center",
-        fontsize=8.0,
+        fontsize=7.8,
         fontweight="bold",
         color="#B45309",
         bbox=dict(boxstyle="round,pad=0.38", facecolor="#FFFBEB", edgecolor=AMBER, lw=1.0),
     )
 
+    finalize_symmetric_diagram(
+        fig,
+        ax,
+        "Adaptasi Enam Fase CRISP-ML(Q) pada Pipeline ETL–Rule-Based NLP",
+        title_fontsize=11.4,
+    )
+
     out = FIG_DIR / "fig1_crisp_mlq.png"
-    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.18)
+    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.28)
     plt.close(fig)
     return out
 
 
 def generate_fig2_arsitektur_etl_nlp() -> Path:
     """Gambar 2: Diagram arsitektur lengkap Standalone ETL–Rule-Based NLP."""
-    fig, ax = plt.subplots(figsize=(12.4, 7.8), dpi=300)
-    ax.set_xlim(0.0, 12.4)
-    ax.set_ylim(0.0, 7.8)
+    fig, ax = plt.subplots(figsize=(12.2, 7.6), dpi=300)
+    ax.set_xlim(-0.5, 13.0)
+    ax.set_ylim(-0.4, 8.2)
     ax.axis("off")
 
-    ax.text(
-        6.2,
-        7.50,
-        "Arsitektur Pipeline Standalone ETL Asinkron dan Modul Transform Rule-Based NLP v2.0",
-        ha="center",
-        va="center",
-        fontsize=11.4,
-        fontweight="bold",
-        color=DARK_SLATE,
-    )
-
-    # Baris 1: Sumber API Eksternal
+    # Baris 1: Sumber API Eksternal (simetris terhadap x = 6.20)
     draw_box(
-        ax, 1.35, 6.25, 4.2, 0.85,
+        ax, 1.15, 6.25, 4.30, 0.85,
         "OpenAlex REST API",
         "institutions.id / search & abstract_inverted_index",
         fc=SOFT_BLUE, ec=NAVY, title_color=NAVY, title_size=9.0, sub_size=7.6,
     )
     draw_box(
-        ax, 6.85, 6.25, 4.2, 0.85,
+        ax, 6.95, 6.25, 4.30, 0.85,
         "Crossref Polite Pool API",
         "query.affiliation, offset pagination, & metadata penerbit",
         fc=SOFT_BLUE, ec=NAVY, title_color=NAVY, title_size=9.0, sub_size=7.6,
     )
 
-    # Baris 2: Fase EXTRACT + Staging
+    # Baris 2: Fase EXTRACT + Staging (simetris terhadap x = 6.20: kiri 0.85, kanan 11.55)
     draw_box(
-        ax, 1.35, 4.75, 5.95, 1.02,
+        ax, 0.85, 4.75, 6.10, 1.02,
         "FASE EXTRACT: BaseHarvester\n(OpenAlexHarvester & CrossrefHarvester)",
         "httpx.AsyncClient, TokenBucketRateLimiter (5,0 req/s), Full Jitter Backoff",
         fc=PALE_SKY, ec=SKY, title_color=NAVY, title_size=8.6, sub_size=7.5,
     )
     draw_box(
-        ax, 8.15, 4.82, 3.25, 0.88,
+        ax, 7.95, 4.82, 3.60, 0.88,
         "Staging Raw JSONL",
         "storage/raw/<tgl>_<sumber>.jsonl",
         fc=BG_CARD, ec=SLATE, title_color=DARK_SLATE, title_size=8.8, sub_size=7.4,
     )
 
-    # Wadah Zona TRANSFORM (4 modul berurutan)
+    # Wadah Zona TRANSFORM (simetris terhadap x = 6.20: 0.45 s.d. 11.95)
     tr_frame = FancyBboxPatch(
         (0.45, 2.55),
-        11.5,
+        11.50,
         1.68,
         boxstyle="round,pad=0.05,rounding_size=0.14",
         facecolor="#F8FAFC",
@@ -339,7 +384,7 @@ def generate_fig2_arsitektur_etl_nlp() -> Path:
     )
 
     tw, th = 2.52, 1.12
-    txs = [0.65, 3.50, 6.35, 9.20]
+    txs = [0.66, 3.51, 6.36, 9.21]
     ty = 2.70
     draw_box(
         ax, txs[0], ty, tw, th,
@@ -366,73 +411,79 @@ def generate_fig2_arsitektur_etl_nlp() -> Path:
         fc=PALE_SKY, ec=SKY, title_size=8.6, sub_size=7.3,
     )
 
-    # Baris 4: Fase LOAD (Pydantic v2) -> Ekspor JSON / Dashboard & Mock Server
+    # Baris 4: Fase LOAD (Pydantic v2) -> Ekspor JSON / Dashboard & Mock Server (simetris 0.66 s.d. 11.74)
     draw_box(
-        ax, 0.65, 0.35, 3.45, 1.22,
+        ax, 0.66, 0.35, 3.45, 1.22,
         "FASE LOAD: Validasi Pydantic v2",
         "PublicationItem (18 Atribut Katalogisasi\n& Teknis); exclude={'status'}",
         fc=PALE_TEAL, ec=TEAL, title_color="#115E59", title_size=8.7, sub_size=7.4,
     )
     draw_box(
-        ax, 4.65, 1.05, 3.25, 0.72,
+        ax, 4.64, 1.05, 3.22, 0.72,
         "Ekspor JSON Dinamis",
         "output/metadata_{slug}.json",
         fc=SOFT_BLUE, ec=NAVY, title_color=NAVY, title_size=8.7, sub_size=7.5,
     )
     draw_box(
-        ax, 8.35, 1.05, 3.45, 0.72,
+        ax, 8.29, 1.05, 3.45, 0.72,
         "Dashboard Lokal FastAPI/Uvicorn",
         "GET /, POST /api/crawl, GET /download-json",
         fc=SOFT_BLUE, ec=NAVY, title_color=NAVY, title_size=8.5, sub_size=7.3,
     )
     draw_box(
-        ax, 4.85, 0.15, 6.75, 0.66,
+        ax, 4.64, 0.15, 7.10, 0.66,
         "Mock Server Endpoint (Simulasi Pengiriman Batch Terisolasi)",
         "POST /api/crawling/import (Bearer Token Auth, Batch <= 100, status='pending')",
         fc=BG_CARD, ec=SLATE, title_color=SLATE, title_size=8.3, sub_size=7.3, linestyle="--",
     )
 
     # Panah antar blok
-    draw_arrow(ax, (3.45, 6.20), (3.85, 5.83), color=NAVY)
-    draw_arrow(ax, (8.95, 6.20), (5.50, 5.83), color=NAVY)
-    draw_arrow(ax, (7.36, 5.26), (8.10, 5.26), color=SLATE, linestyle="--")
-    # EXTRACT -> T1 vertikal lurus di x=1.91 (tidak menabrak teks banner)
-    draw_arrow(ax, (1.91, 4.70), (1.91, 3.88), color=NAVY)
+    draw_arrow(ax, (3.30, 6.20), (3.65, 5.83), color=NAVY)
+    draw_arrow(ax, (9.10, 6.20), (5.65, 5.83), color=NAVY)
+    draw_arrow(ax, (7.01, 5.26), (7.89, 5.26), color=SLATE, linestyle="--")
+    # EXTRACT -> T1 vertikal lurus di x=1.92
+    draw_arrow(ax, (1.92, 4.70), (1.92, 3.88), color=NAVY)
 
     # Panah T1 -> T2 -> T3 -> T4
     for idx in range(3):
         draw_arrow(ax, (txs[idx] + tw + 0.05, ty + th / 2), (txs[idx + 1] - 0.05, ty + th / 2), color=NAVY, mutation_scale=11)
 
-    # Routing ortogonal bersih T4 -> FASE LOAD pada kanal y = 2.15 (tidak melewati kotak apa pun)
+    # Routing ortogonal bersih T4 -> FASE LOAD pada kanal y = 2.12
     channel_y = 2.12
     x_t4 = txs[3] + tw / 2
-    x_load = 2.37
+    x_load = 2.385
     ax.plot([x_t4, x_t4, x_load], [ty - 0.05, channel_y, channel_y], color=TEAL, linewidth=1.6, zorder=5)
     draw_arrow(ax, (x_load, channel_y), (x_load, 1.63), color=TEAL, lw=1.6)
 
     # LOAD -> Ekspor JSON -> Dashboard
-    draw_arrow(ax, (4.16, 1.25), (4.60, 1.40), color=NAVY)
-    draw_arrow(ax, (7.95, 1.41), (8.30, 1.41), color=NAVY)
+    draw_arrow(ax, (4.17, 1.25), (4.58, 1.40), color=NAVY)
+    draw_arrow(ax, (7.92, 1.41), (8.23, 1.41), color=NAVY)
     # LOAD -.-> Mock Server
-    draw_arrow(ax, (4.16, 0.58), (4.80, 0.48), color=SLATE, linestyle="--")
+    draw_arrow(ax, (4.17, 0.58), (4.58, 0.48), color=SLATE, linestyle="--")
+
+    finalize_symmetric_diagram(
+        fig,
+        ax,
+        "Arsitektur Pipeline Standalone ETL Asinkron dan Modul Transform Rule-Based NLP v2.0",
+        title_fontsize=11.2,
+    )
 
     out = FIG_DIR / "fig2_arsitektur_etl_nlp.png"
-    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.18)
+    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.28)
     plt.close(fig)
     return out
 
 
 def generate_fig3_audit_uim() -> Path:
     """Gambar 3: Audit dataset UIM 2020-2026 (3 panel)."""
-    fig, axes = plt.subplots(1, 3, figsize=(12.8, 4.7), dpi=300)
-    plt.subplots_adjust(wspace=0.35, top=0.81, bottom=0.16, left=0.05, right=0.98)
+    fig, axes = plt.subplots(1, 3, figsize=(11.8, 4.9), dpi=300, constrained_layout=True)
+    fig.set_constrained_layout_pads(w_pad=0.14, h_pad=0.16, wspace=0.09, hspace=0.08)
 
     fig.suptitle(
         "Hasil Audit End-to-End Dataset Utama UIM (Rentang 2020–2026, n = 339 Unik)",
-        fontsize=11.5,
+        fontsize=11.3,
         fontweight="bold",
         color=DARK_SLATE,
-        y=0.95,
     )
 
     # Panel (a): Alur penyaringan volume data
@@ -449,13 +500,13 @@ def generate_fig3_audit_uim() -> Path:
     totals_a = [383, 358, 19, 339]
     subnotes_a = ["300+83", "-25 filter", "18+1", "100% valid"]
     for idx, (val, note) in enumerate(zip(totals_a, subnotes_a)):
-        ax0.text(x_pos[idx], val + 9, f"{val}\n({note})", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=DARK_SLATE)
+        ax0.text(x_pos[idx], val + 10, f"{val}\n({note})", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=DARK_SLATE)
 
     ax0.set_xticks(x_pos)
-    ax0.set_xticklabels(stages, fontsize=8.1)
-    ax0.set_ylim(0, 535)
+    ax0.set_xticklabels(stages, fontsize=8.0)
+    ax0.set_ylim(0, 565)
     ax0.set_ylabel("Jumlah Dokumen / Entri", fontsize=8.5)
-    ax0.set_title("(a) Alur Penyaringan Volume Data", fontsize=9.5, fontweight="bold", color=NAVY, pad=8)
+    ax0.set_title("(a) Alur Penyaringan Volume Data", fontsize=9.4, fontweight="bold", color=NAVY, pad=10)
     ax0.grid(axis="y", linestyle=":", alpha=0.5)
     ax0.spines["top"].set_visible(False)
     ax0.spines["right"].set_visible(False)
@@ -470,7 +521,7 @@ def generate_fig3_audit_uim() -> Path:
     for bar, cnt, pct in zip(bars1, dcounts, dpcts):
         ax1.text(
             bar.get_x() + bar.get_width() / 2,
-            cnt + 8,
+            cnt + 9,
             f"{cnt}\n({fmt_id(pct)}%)",
             ha="center",
             va="bottom",
@@ -478,9 +529,9 @@ def generate_fig3_audit_uim() -> Path:
             fontweight="bold",
             color=DARK_SLATE,
         )
-    ax1.set_ylim(0, 385)
+    ax1.set_ylim(0, 415)
     ax1.set_ylabel("Jumlah Dokumen Unik", fontsize=8.5)
-    ax1.set_title("(b) Distribusi Tipe Dokumen (n = 339)", fontsize=9.5, fontweight="bold", color=NAVY, pad=8)
+    ax1.set_title("(b) Distribusi Tipe Dokumen (n = 339)", fontsize=9.4, fontweight="bold", color=NAVY, pad=10)
     ax1.grid(axis="y", linestyle=":", alpha=0.5)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
@@ -494,7 +545,7 @@ def generate_fig3_audit_uim() -> Path:
     bars2 = ax2.barh(y_pos, fpcts, height=0.50, color=[LIGHT_SKY, SKY, SKY, NAVY])
     for bar, cnt, pct in zip(bars2, fcounts, fpcts):
         ax2.text(
-            pct + 1.5,
+            pct + 1.8,
             bar.get_y() + bar.get_height() / 2,
             f"{fmt_id(pct)}% ({cnt})",
             ha="left",
@@ -504,31 +555,30 @@ def generate_fig3_audit_uim() -> Path:
             color=DARK_SLATE,
         )
     ax2.set_yticks(y_pos)
-    ax2.set_yticklabels(fields, fontsize=8.2)
-    ax2.set_xlim(0, 125)
+    ax2.set_yticklabels(fields, fontsize=8.1)
+    ax2.set_xlim(0, 136)
     ax2.set_xlabel("Kelengkapan (%)", fontsize=8.5)
-    ax2.set_title("(c) Cakupan Atribut Katalogisasi", fontsize=9.5, fontweight="bold", color=NAVY, pad=8)
+    ax2.set_title("(c) Cakupan Atribut Katalogisasi", fontsize=9.4, fontweight="bold", color=NAVY, pad=10)
     ax2.grid(axis="x", linestyle=":", alpha=0.5)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
 
     out = FIG_DIR / "fig3_audit_uim.png"
-    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.18)
+    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.28)
     plt.close(fig)
     return out
 
 
 def generate_fig4_rule_refinement() -> Path:
     """Gambar 4: Evaluasi AuthorNormalizer sebelum vs sesudah Rule Refinement & modul NLP."""
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6), dpi=300)
-    plt.subplots_adjust(wspace=0.33, top=0.81, bottom=0.17, left=0.07, right=0.98)
+    fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.8), dpi=300, constrained_layout=True)
+    fig.set_constrained_layout_pads(w_pad=0.14, h_pad=0.16, wspace=0.10, hspace=0.08)
 
     fig.suptitle(
         "Dampak Siklus Rule Refinement Gelar Vokasi dan Tingkat Kelulusan Modul NLP",
-        fontsize=11.5,
+        fontsize=11.3,
         fontweight="bold",
         color=DARK_SLATE,
-        y=0.95,
     )
 
     # Panel (a): Sebelum vs Sesudah Rule Refinement (AuthorNormalizer, 30 Korpus)
@@ -543,15 +593,15 @@ def generate_fig4_rule_refinement() -> Path:
     b2 = ax0.bar(x + w / 2, after_vals, width=w, color=TEAL, label="Sesudah Rule Refinement (30/30)")
 
     for bar, v in zip(b1, before_vals):
-        ax0.text(bar.get_x() + bar.get_width() / 2, v + 0.30, f"{fmt_id(v)}%", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#92400E")
+        ax0.text(bar.get_x() + bar.get_width() / 2, v + 0.32, f"{fmt_id(v)}%", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#92400E")
     for bar, v in zip(b2, after_vals):
-        ax0.text(bar.get_x() + bar.get_width() / 2, v + 0.30, f"{fmt_id(v)}%", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#115E59")
+        ax0.text(bar.get_x() + bar.get_width() / 2, v + 0.32, f"{fmt_id(v)}%", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#115E59")
 
     ax0.set_xticks(x)
     ax0.set_xticklabels(metrics, fontsize=8.5)
-    ax0.set_ylim(90, 105.8)
+    ax0.set_ylim(89, 108.5)
     ax0.set_ylabel("Skor Evaluasi (%)", fontsize=8.5)
-    ax0.set_title("(a) AuthorNormalizer: Sebelum vs Sesudah Patch", fontsize=9.5, fontweight="bold", color=NAVY, pad=8)
+    ax0.set_title("(a) AuthorNormalizer: Sebelum vs Sesudah Patch", fontsize=9.4, fontweight="bold", color=NAVY, pad=10)
     ax0.grid(axis="y", linestyle=":", alpha=0.5)
     ax0.spines["top"].set_visible(False)
     ax0.spines["right"].set_visible(False)
@@ -583,30 +633,29 @@ def generate_fig4_rule_refinement() -> Path:
         )
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels(modules, fontsize=8.0)
-    ax1.set_xlim(0, 108)
+    ax1.set_xlim(0, 110)
     ax1.set_xlabel("Tingkat Kelulusan Uji (%)", fontsize=8.5)
-    ax1.set_title("(b) Rekap Kelulusan Audit Modul Transformasi", fontsize=9.5, fontweight="bold", color=NAVY, pad=8)
+    ax1.set_title("(b) Rekap Kelulusan Audit Modul Transformasi", fontsize=9.4, fontweight="bold", color=NAVY, pad=10)
     ax1.grid(axis="x", linestyle=":", alpha=0.5)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
 
     out = FIG_DIR / "fig4_rule_refinement.png"
-    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.18)
+    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.28)
     plt.close(fig)
     return out
 
 
 def generate_fig5_profiling_etl_fastapi() -> Path:
     """Gambar 5: Profiling durasi ETL (40,4692 s) & latensi TestClient FastAPI."""
-    fig, axes = plt.subplots(1, 2, figsize=(11.6, 4.5), dpi=300)
-    plt.subplots_adjust(wspace=0.33, top=0.81, bottom=0.18, left=0.15, right=0.98)
+    fig, axes = plt.subplots(1, 2, figsize=(11.4, 4.8), dpi=300, constrained_layout=True)
+    fig.set_constrained_layout_pads(w_pad=0.14, h_pad=0.16, wspace=0.10, hspace=0.08)
 
     fig.suptitle(
         "Pemrofilan Durasi Eksekusi Pipeline ETL UIM dan Responsivitas Server FastAPI",
-        fontsize=11.5,
+        fontsize=11.3,
         fontweight="bold",
         color=DARK_SLATE,
-        y=0.95,
     )
 
     # Panel (a): Proporsi durasi per fase ETL
@@ -625,9 +674,9 @@ def generate_fig5_profiling_etl_fastapi() -> Path:
 
     ax0.set_yticks(y_pos)
     ax0.set_yticklabels(phases, fontsize=8.1)
-    ax0.set_xlim(0, 44)
+    ax0.set_xlim(0, 45.5)
     ax0.set_xlabel("Durasi Eksekusi (detik)", fontsize=8.5)
-    ax0.set_title("(a) Durasi per Fase Pipeline (Total 40,4692 s)", fontsize=9.5, fontweight="bold", color=NAVY, pad=8)
+    ax0.set_title("(a) Durasi per Fase Pipeline (Total 40,4692 s)", fontsize=9.4, fontweight="bold", color=NAVY, pad=10)
     ax0.grid(axis="x", linestyle=":", alpha=0.5)
     ax0.spines["top"].set_visible(False)
     ax0.spines["right"].set_visible(False)
@@ -654,7 +703,6 @@ def generate_fig5_profiling_etl_fastapi() -> Path:
     bm = ax1.bar(x - w / 2, mean_ms, width=w, color=SKY, label="Rerata (Mean)")
     bp = ax1.bar(x + w / 2, p95_ms, width=w, color=NAVY, label="Persentil ke-95 (P95)")
 
-    # Label nilai di dalam batang agar garis ambang y=23.0 tidak bertabrakan dengan teks
     for bar, v in zip(bm, mean_ms):
         ax1.text(bar.get_x() + bar.get_width() / 2, v - 1.4, f"{fmt_id(v)} ms", ha="center", va="top", fontsize=8.0, fontweight="bold", color="#FFFFFF")
     for bar, v in zip(bp, p95_ms):
@@ -663,16 +711,16 @@ def generate_fig5_profiling_etl_fastapi() -> Path:
     ax1.axhline(23.0, color=TEAL, linestyle="--", linewidth=1.3, label="Ambang Respons < 23 ms")
     ax1.set_xticks(x)
     ax1.set_xticklabels(endpoints, fontsize=8.3)
-    ax1.set_ylim(0, 31.5)
+    ax1.set_ylim(0, 34.0)
     ax1.set_ylabel("Latensi (milidetik)", fontsize=8.5)
-    ax1.set_title("(b) Latensi FastAPI TestClient (10 Iterasi, HTTP 200)", fontsize=9.5, fontweight="bold", color=NAVY, pad=8)
+    ax1.set_title("(b) Latensi FastAPI TestClient (10 Iterasi, HTTP 200)", fontsize=9.4, fontweight="bold", color=NAVY, pad=10)
     ax1.grid(axis="y", linestyle=":", alpha=0.5)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
     ax1.legend(loc="upper right", fontsize=7.4, frameon=True, facecolor="#FFFFFF", edgecolor=BORDER_SLATE)
 
     out = FIG_DIR / "fig5_profiling_etl_fastapi.png"
-    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.18)
+    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.28)
     plt.close(fig)
     return out
 
@@ -708,15 +756,14 @@ def generate_fig6_generalisasi_4kampus() -> Path:
             "kw_pct": sum(1 for d in data if d.get("keywords")) / n * 100.0,
         })
 
-    fig, axes = plt.subplots(1, 3, figsize=(13.4, 4.7), dpi=300)
-    plt.subplots_adjust(wspace=0.28, top=0.80, bottom=0.19, left=0.05, right=0.98)
+    fig, axes = plt.subplots(1, 3, figsize=(12.2, 4.9), dpi=300, constrained_layout=True)
+    fig.set_constrained_layout_pads(w_pad=0.14, h_pad=0.16, wspace=0.08, hspace=0.08)
 
     fig.suptitle(
         "Hasil Uji Generalisasi Pipeline Lintas Empat Perguruan Tinggi Indonesia",
-        fontsize=11.5,
+        fontsize=11.3,
         fontweight="bold",
         color=DARK_SLATE,
-        y=0.95,
     )
 
     labels = [s["label"] for s in stats]
@@ -733,9 +780,9 @@ def generate_fig6_generalisasi_4kampus() -> Path:
         ax0.text(x[idx], oa[idx] + cr[idx] / 2, f"{fmt_id(cr[idx], 1)}%", ha="center", va="center", fontsize=7.6, fontweight="bold", color="#FFFFFF")
     ax0.set_xticks(x)
     ax0.set_xticklabels(labels, fontsize=7.8)
-    ax0.set_ylim(0, 118)
+    ax0.set_ylim(0, 124)
     ax0.set_ylabel("Proporsi Sumber (%)", fontsize=8.4)
-    ax0.set_title("(a) Sumber Akuisisi OpenAlex vs Crossref", fontsize=9.3, fontweight="bold", color=NAVY, pad=8)
+    ax0.set_title("(a) Sumber Akuisisi OpenAlex vs Crossref", fontsize=9.3, fontweight="bold", color=NAVY, pad=10)
     ax0.spines["top"].set_visible(False)
     ax0.spines["right"].set_visible(False)
     ax0.legend(loc="upper center", ncol=2, fontsize=7.5, frameon=True, facecolor="#FFFFFF", edgecolor=BORDER_SLATE)
@@ -754,9 +801,9 @@ def generate_fig6_generalisasi_4kampus() -> Path:
         ax1.text(x[idx], j_p[idx] / 2, f"{fmt_id(j_p[idx], 1)}%", ha="center", va="center", fontsize=7.5, fontweight="bold", color="#FFFFFF")
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels, fontsize=7.8)
-    ax1.set_ylim(0, 118)
+    ax1.set_ylim(0, 124)
     ax1.set_ylabel("Proporsi Tipe Dokumen (%)", fontsize=8.4)
-    ax1.set_title("(b) Distribusi 4 Tipe Dokumen", fontsize=9.3, fontweight="bold", color=NAVY, pad=8)
+    ax1.set_title("(b) Distribusi 4 Tipe Dokumen", fontsize=9.3, fontweight="bold", color=NAVY, pad=10)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
     ax1.legend(loc="upper center", ncol=4, fontsize=7.0, frameon=True, facecolor="#FFFFFF", edgecolor=BORDER_SLATE, columnspacing=0.8)
@@ -774,16 +821,16 @@ def generate_fig6_generalisasi_4kampus() -> Path:
     ax2.bar(x + 1.5 * w, kw_v, width=w, color=MUTED_SLATE, label="keywords")
     ax2.set_xticks(x)
     ax2.set_xticklabels(labels, fontsize=7.8)
-    ax2.set_ylim(0, 122)
+    ax2.set_ylim(0, 128)
     ax2.set_ylabel("Kelengkapan Atribut (%)", fontsize=8.4)
-    ax2.set_title("(c) Kelengkapan 4 Atribut Kunci", fontsize=9.3, fontweight="bold", color=NAVY, pad=8)
+    ax2.set_title("(c) Kelengkapan 4 Atribut Kunci", fontsize=9.3, fontweight="bold", color=NAVY, pad=10)
     ax2.grid(axis="y", linestyle=":", alpha=0.5)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
     ax2.legend(loc="upper center", ncol=4, fontsize=6.9, frameon=True, facecolor="#FFFFFF", edgecolor=BORDER_SLATE, columnspacing=0.7)
 
     out = FIG_DIR / "fig6_generalisasi_4kampus.png"
-    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.18)
+    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.28)
     plt.close(fig)
     return out
 

@@ -21,10 +21,11 @@ from typing import Dict, List, Optional, Tuple
 
 import docx
 from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
-from docx.shared import Cm, Pt, RGBColor
+from docx.shared import Cm, Inches, Pt, RGBColor
+from PIL import Image
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -34,7 +35,9 @@ FIG_DIR = BASE_DIR / "figures"
 OUT_DOCX_PATH = BASE_DIR / "artikel_crawling.docx"
 
 PRINT_WIDTH_CM = 16.5  # A4 21.0 cm - 3.0 cm kiri - 1.5 cm kanan
-IMG_WIDTH_CM = 15.8
+MAX_IMG_WIDTH_RATIO = 0.84
+MAX_IMG_WIDTH_CM = 13.8
+MAX_IMG_HEIGHT_CM = 8.2
 
 FIG_FILES: Dict[int, Path] = {
     1: FIG_DIR / "fig1_crisp_mlq.png",
@@ -483,24 +486,45 @@ def parse_md_table(lines: List[str], start_idx: int) -> Tuple[List[str], List[st
 
 
 def add_figure_block(doc: docx.Document, fig_num: int, caption_text: str) -> None:
-    """Menyisipkan gambar PNG terpusat dengan keep_with_next lalu caption di bawahnya."""
+    """Menyisipkan gambar PNG terpusat aman margin dengan rasio aspek asli & caption di bawahnya."""
     img_path = FIG_FILES[fig_num]
     if not img_path.exists():
         raise FileNotFoundError(f"Berkas gambar tidak ditemukan: {img_path}")
 
+    sec = doc.sections[0]
+    usable_width_cm = sec.page_width.cm - sec.left_margin.cm - sec.right_margin.cm
+    max_w_cm = min(usable_width_cm * MAX_IMG_WIDTH_RATIO, MAX_IMG_WIDTH_CM)
+    max_h_cm = MAX_IMG_HEIGHT_CM
+
+    with Image.open(img_path) as im:
+        orig_w, orig_h = im.size
+
+    scale = min(max_w_cm / float(orig_w), max_h_cm / float(orig_h))
+    target_w_cm = orig_w * scale
+    target_h_cm = orig_h * scale
+
     p_img = doc.add_paragraph()
     p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_img.paragraph_format.space_before = Pt(6)
-    p_img.paragraph_format.space_after = Pt(3)
-    p_img.paragraph_format.keep_with_next = True
+    pf_img = p_img.paragraph_format
+    pf_img.left_indent = Inches(0)
+    pf_img.right_indent = Inches(0)
+    pf_img.first_line_indent = Inches(0)
+    pf_img.line_spacing_rule = WD_LINE_SPACING.SINGLE
+    pf_img.space_before = Pt(6)
+    pf_img.space_after = Pt(4)
+    pf_img.keep_with_next = True
     run_img = p_img.add_run()
-    run_img.add_picture(str(img_path), width=Cm(IMG_WIDTH_CM))
+    run_img.add_picture(str(img_path), width=Cm(target_w_cm), height=Cm(target_h_cm))
 
     p_cap = doc.add_paragraph()
     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_cap.paragraph_format.space_before = Pt(2)
-    p_cap.paragraph_format.space_after = Pt(8)
-    p_cap.paragraph_format.line_spacing = 1.0
+    pf_cap = p_cap.paragraph_format
+    pf_cap.left_indent = Inches(0)
+    pf_cap.right_indent = Inches(0)
+    pf_cap.first_line_indent = Inches(0)
+    pf_cap.line_spacing_rule = WD_LINE_SPACING.SINGLE
+    pf_cap.space_before = Pt(6)
+    pf_cap.space_after = Pt(4)
     add_formatted_runs(p_cap, caption_text, base_size=9.5, base_bold=True, code_size_delta=-0.5)
 
 
@@ -829,6 +853,29 @@ def verify_output(docx_path: Path) -> None:
     print(f"Total Kata Dokumen   : {word_count}")
     print(f"Estimasi Halaman A4  : ~{math.ceil(est_pages)} halaman ({est_pages:.1f} hal. ekuivalen)")
     print(f"Kebocoran Markdown   : {leaks if leaks else '0 (BERSIH TOTAL)'}")
+
+    print("\n--- VERIFIKASI GAMBAR 1..6 ---")
+    img_idx = 0
+    for pi, p in enumerate(doc.paragraphs):
+        extents = p._p.xpath(".//wp:extent")
+        if extents:
+            img_idx += 1
+            cx_cm = int(extents[0].get("cx")) / 360000.0
+            cy_cm = int(extents[0].get("cy")) / 360000.0
+            with Image.open(FIG_FILES[img_idx]) as im:
+                pw, ph = im.size
+            pf = p.paragraph_format
+            cap_p = doc.paragraphs[pi + 1] if pi + 1 < len(doc.paragraphs) else None
+            cap_pf = cap_p.paragraph_format if cap_p else None
+            print(
+                f"Gambar {img_idx} ({FIG_FILES[img_idx].name}): "
+                f"PNG={pw}x{ph} px | Word={cx_cm:.2f}x{cy_cm:.2f} cm | "
+                f"align={p.alignment.name}, L={pf.left_indent}, FL={pf.first_line_indent}, "
+                f"LS={pf.line_spacing_rule.name}, keep={pf.keep_with_next} | "
+                f"Cap align={cap_p.alignment.name if cap_p else None}, "
+                f"Cap L={cap_pf.left_indent if cap_pf else None}, "
+                f"Cap FL={cap_pf.first_line_indent if cap_pf else None}"
+            )
 
 
 if __name__ == "__main__":
